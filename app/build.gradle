@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' version '8.10.1' }
+
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'app.musica'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.musica'
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName '2.1'
+    }
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file(ks.storeFile)
+                storePassword ks.storePassword
+                keyAlias ks.keyAlias
+                keyPassword ks.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+    packaging { resources { excludes += ['META-INF/**', '**/*.proto', '**/*.kotlin_builtins', 'DebugProbesKt.bin'] } }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    // Si YouTube cambia algo y dejan de funcionar las descargas, subir esta version.
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.2'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+}
